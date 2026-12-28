@@ -29,11 +29,11 @@ Answers are quality-adjusted rather than raw:
 
 ## Install
 
-Requires Node.js 20+.
+Requires Node.js 22+.
 
 ```bash
-git clone https://github.com/AlvOps/wow-mcp.git
-cd wow-mcp
+git clone https://github.com/AlvOps/wow-mcp-forever.git
+cd wow-mcp-forever
 npm install
 npm run build
 npm run selftest            # live check against Wowhead from this machine
@@ -49,7 +49,7 @@ Hermes launches the server itself over stdio. Add this to `~/.hermes/config.yaml
 mcp_servers:
   wow-forever:
     command: node
-    args: ["/home/talos/wow-mcp/dist/index.js", "--stdio"]
+    args: ["/path/to/wow-mcp-forever/dist/index.js", "--stdio"]
 ```
 
 Restart the gateway (`systemctl --user restart hermes-gateway.service`), then ask something like *"Where does Defender of Dalaran drop in WoW Forever?"*
@@ -96,7 +96,7 @@ Wowhead has no official API. The server reads the same endpoints Wowhead's own s
 ```bash
 npm run dev       # run from source
 npm run inspect   # MCP Inspector UI: click the tools, see the raw payloads
-npm test          # 36 parser/state-machine tests, offline, against a fake Wowhead
+npm test          # 79 parser/state-machine tests, offline, against a fake Wowhead
 npm run selftest  # live check against the real Wowhead from this machine
 npm run lint      # type-check
 
