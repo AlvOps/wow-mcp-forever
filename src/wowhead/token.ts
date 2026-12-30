@@ -142,7 +142,7 @@ export class WafTokenStore {
       const token = await mintWithBrowser(chrome, this.mint.mintUrl, this.mint);
       if (!token) {
         this.lastFailureAt = Date.now();
-        logger.warn({ url: this.mint.mintUrl }, 'no aws-waf-token was set; backing off before another attempt');
+        logger.warn('no aws-waf-token was set; backing off before another attempt');
         return undefined;
       }
       this.write(token);
@@ -150,7 +150,7 @@ export class WafTokenStore {
       return token;
     } catch (err) {
       this.lastFailureAt = Date.now();
-      logger.error({ err }, 'aws-waf-token mint failed');
+      logger.error('aws-waf-token mint failed');
       return undefined;
     }
   }
@@ -168,9 +168,9 @@ export class WafTokenStore {
     try {
       mkdirSync(dirname(this.file), { recursive: true });
       writeFileSync(this.file, JSON.stringify({ token, mintedAt: Date.now() }, null, 2), { mode: 0o600 });
-      logger.info('minted a fresh aws-waf-token (valid ~%dh)', this.maxAgeHours);
+      logger.info('minted a fresh aws-waf-token');
     } catch (err) {
-      logger.warn({ err, file: this.file }, 'could not persist the WAF token');
+      logger.warn('could not persist the WAF token');
     }
   }
 }

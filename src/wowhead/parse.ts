@@ -37,9 +37,18 @@ function tidy(s: string): string {
 
 /** Convert a fragment of tooltip/page HTML into readable plain text. */
 export function htmlToText(html: string): string {
-  let s = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, '')
+  let s = html;
+  // Strip comments and executable/style blocks repeatedly until the string is
+  // stable, so nested sequences (e.g. "<!<!-- x -->--") cannot reassemble
+  // into a live comment or script tag after a single pass.
+  let prev: string;
+  do {
+    prev = s;
+    s = s
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, '');
+  } while (s !== prev);
+  s = s
     // Raw newlines in HTML source are just whitespace; only tags break lines.
     .replace(/\s+/g, ' ')
     // Money is rendered with coin icons; keep the unit as text.

@@ -351,7 +351,7 @@ export function registerTools(server: McpServer, client: WowheadClient): void {
           ),
         );
       } catch (err) {
-        logger.error({ err }, 'forever_browse failed');
+        logger.error('forever_browse failed');
         return fail(describeError(err));
       }
     },
@@ -380,7 +380,7 @@ export function registerTools(server: McpServer, client: WowheadClient): void {
         }
         return ok(finish({ query, results: results.map(presentMatch) }, source));
       } catch (err) {
-        logger.error({ err }, 'forever_search failed');
+        logger.error('forever_search failed');
         return fail(describeError(err));
       }
     },
@@ -430,7 +430,7 @@ export function registerTools(server: McpServer, client: WowheadClient): void {
           ),
         );
       } catch (err) {
-        logger.error({ err }, 'forever_lookup failed');
+        logger.error('forever_lookup failed');
         return fail(describeError(err));
       }
     },
@@ -479,7 +479,7 @@ export function registerTools(server: McpServer, client: WowheadClient): void {
           ),
         );
       } catch (err) {
-        logger.error({ err }, 'forever_details failed');
+        logger.error('forever_details failed');
         return fail(describeError(err));
       }
     },
@@ -551,7 +551,7 @@ export function registerTools(server: McpServer, client: WowheadClient): void {
           try {
             page = await client.page(t, cand.id);
           } catch (err) {
-            logger.debug({ err, type: cand.type, id: cand.id }, 'forever_find: candidate page unavailable');
+            logger.debug('forever_find: candidate page unavailable');
             unusable.push(`${cand.name} (${cand.type}: ${describeError(err)})`);
             continue;
           }
@@ -590,7 +590,7 @@ export function registerTools(server: McpServer, client: WowheadClient): void {
           ),
         );
       } catch (err) {
-        logger.error({ err }, 'forever_find failed');
+        logger.error('forever_find failed');
         return fail(describeError(err));
       }
     },

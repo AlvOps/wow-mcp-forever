@@ -213,7 +213,7 @@ function rowsOf(v: unknown): Record<string, unknown>[] {
 
 /** `var name = [...]` / `name = [...]` anywhere in the page. */
 function resolveDataVar(html: string, name: string): Record<string, unknown>[] {
-  const re = new RegExp(`(?:^|[\\s;,(])(?:var|let|const)?\\s*${name.replace(/\$/g, '\\$')}\\s*=\\s*\\[`, 'g');
+  const re = new RegExp(`(?:^|[\\s;,(])(?:var|let|const)?\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*=\\s*\\[`, 'g');
   let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
     const arr = extractBalanced(html, m.index + m[0].length - 1);

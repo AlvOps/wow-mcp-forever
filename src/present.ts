@@ -437,7 +437,14 @@ export function presentListingRow(input: ListingRowInput, ctx: PresentContext): 
   if (template === 'spell') {
     if (typeof row['rank'] === 'string' && row['rank'].trim()) out['rank'] = row['rank'].trim();
     const desc = record?.['description_enus'];
-    const text = typeof desc === 'string' ? desc.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
+    let stripped = typeof desc === 'string' ? desc : '';
+    let prevDesc: string;
+    // Repeat until stable so nested comment/tag fragments cannot reassemble.
+    do {
+      prevDesc = stripped;
+      stripped = stripped.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
+    } while (stripped !== prevDesc);
+    const text = stripped.replace(/\s+/g, ' ').trim();
     if (text) out['description'] = decodeEntities(text).slice(0, 240);
   }
   return out;

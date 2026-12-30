@@ -22,7 +22,7 @@ const transport = process.argv.includes('--http') ? 'http' : process.argv.includ
 
 if (transport === 'stdio') {
   await buildServer().connect(new StdioServerTransport());
-  logger.info('wow-forever MCP server running on stdio (Wowhead env: %s)', env.WOWHEAD_ENV);
+  logger.info('wow-forever MCP server running on stdio');
 } else {
   const authorized = (header: string | undefined) => {
     if (!env.MCP_AUTH_SECRET) return true;
@@ -57,7 +57,7 @@ if (transport === 'stdio') {
       await server.connect(t);
       await t.handleRequest(req, res);
     } catch (err) {
-      logger.error({ err }, 'MCP request error');
+      logger.error('MCP request error');
       if (!res.headersSent) {
         res.writeHead(500, { 'content-type': 'application/json' }).end(
           JSON.stringify({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal server error' }, id: null }),
@@ -67,7 +67,7 @@ if (transport === 'stdio') {
   });
 
   http.listen(env.PORT, env.HOST, () => {
-    logger.info('wow-forever MCP server on http://%s:%d/mcp', env.HOST, env.PORT);
+    logger.info('wow-forever MCP server listening on HTTP');
     if (!env.MCP_AUTH_SECRET) logger.warn('MCP_AUTH_SECRET not set: /mcp is unauthenticated');
   });
 }

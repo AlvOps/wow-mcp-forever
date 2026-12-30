@@ -173,7 +173,7 @@ export class WowheadClient {
         if (isWafChallenge(res.status, text)) {
           if (!recovered) {
             recovered = true;
-            logger.info({ url }, 'WAF challenge received: re-minting the token and retrying');
+            logger.info('WAF challenge received: re-minting the token and retrying');
             await this.tokens.getOrMint(true);
             continue;
           }
@@ -191,7 +191,7 @@ export class WowheadClient {
           // so refresh once before giving up.
           if (!recovered) {
             recovered = true;
-            logger.info({ url }, 'HTTP 403 received: re-minting the token and retrying once');
+            logger.info('HTTP 403 received: re-minting the token and retrying once');
             await this.tokens.getOrMint(true);
             continue;
           }
@@ -214,7 +214,7 @@ export class WowheadClient {
       } catch (err) {
         if (err instanceof HttpError && err.status < 500 && err.status !== 429) throw err;
         lastErr = err;
-        logger.debug({ err, url, attempt }, 'fetch failed');
+        logger.debug({ attempt }, 'fetch failed');
         if (attempt < this.env.HTTP_RETRY_LIMIT) await sleep(500 * 2 ** attempt);
       }
     }
@@ -298,7 +298,7 @@ export class WowheadClient {
       const data = await this.fetchJson(`${base}/search/suggestions-template?q=${encodeURIComponent(query)}`);
       results = parseSuggestions(data, (path, id) => this.pageUrl(path, id));
     } catch (err) {
-      logger.debug({ err }, 'suggestions endpoint failed; falling back to search page');
+      logger.debug('suggestions endpoint failed; falling back to search page');
     }
 
     // Fallback: the full search page, which lists results in Listview tables.
@@ -322,7 +322,7 @@ export class WowheadClient {
           }
         }
       } catch (err) {
-        logger.debug({ err }, 'search page failed');
+        logger.debug('search page failed');
       }
     }
 
@@ -343,7 +343,7 @@ export class WowheadClient {
         const info = parseTooltip(await this.fetchJson(url));
         if (info) return info;
       } catch (err) {
-        logger.debug({ err, url }, 'tooltip failed');
+        logger.debug('tooltip failed');
       }
     }
     return undefined;
@@ -356,7 +356,7 @@ export class WowheadClient {
       const xml = await this.fetchText(`${this.env.WOWHEAD_BASE_URL}/${this.env.WOWHEAD_ENV}/item=${id}&xml`);
       return parseItemXml(xml);
     } catch (err) {
-      logger.debug({ err, id }, 'item xml failed');
+      logger.debug('item xml failed');
       return undefined;
     }
   }
@@ -372,7 +372,7 @@ export class WowheadClient {
     const { text } = await this.fetchStatus(url, { cacheText: false });
     const rawTitle = /<title>([\s\S]*?)<\/title>/i.exec(text)?.[1]?.trim() ?? '';
     if (!this.looksLikeEntity(text, rawTitle, type.path, id)) {
-      logger.debug({ url, rawTitle }, 'entity id resolved to a listing page');
+      logger.debug('entity id resolved to a listing page');
       throw new HttpError(404, url, 'Wowhead has no such entity');
     }
 
@@ -400,7 +400,7 @@ export class WowheadClient {
     const page = parseListingPage(text);
     const hasRows = page.listviews.some((lv) => lv.rows.length > 0) || page.gatherer.size > 0;
     if (!hasRows) {
-      logger.debug({ url, title: page.title }, 'listing page carried no rows');
+      logger.debug('listing page carried no rows');
       throw new HttpError(404, url, 'Wowhead has no listing data at this path');
     }
     this.listings.set(url, page);
