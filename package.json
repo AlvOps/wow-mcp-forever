@@ -28,7 +28,7 @@
     "selftest": "node dist/selftest.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.11.0",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "pino": "^9.6.0",
     "zod": "^3.25.0"
   },
