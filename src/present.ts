@@ -9,7 +9,7 @@
  * and every id-bearing reference is resolved to a name from Wowhead data
  * before it leaves the server.
  */
-import { REF_MARK, cleanFacts, decodeEntities, formatMoney, summarizeRow } from './wowhead/parse.js';
+import { REF_MARK, cleanFacts, decodeEntities, formatMoney, stripMarkup, summarizeRow } from './wowhead/parse.js';
 import { QUALITY_NAMES, typeByName } from './wowhead/types.js';
 import type { GlobalNames } from './wowhead/zones.js';
 
@@ -437,14 +437,7 @@ export function presentListingRow(input: ListingRowInput, ctx: PresentContext): 
   if (template === 'spell') {
     if (typeof row['rank'] === 'string' && row['rank'].trim()) out['rank'] = row['rank'].trim();
     const desc = record?.['description_enus'];
-    let stripped = typeof desc === 'string' ? desc : '';
-    let prevDesc: string;
-    // Repeat until stable so nested comment/tag fragments cannot reassemble.
-    do {
-      prevDesc = stripped;
-      stripped = stripped.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
-    } while (stripped !== prevDesc);
-    const text = stripped.replace(/\s+/g, ' ').trim();
+    const text = stripMarkup(typeof desc === 'string' ? desc : '').replace(/\s+/g, ' ').trim();
     if (text) out['description'] = decodeEntities(text).slice(0, 240);
   }
   return out;

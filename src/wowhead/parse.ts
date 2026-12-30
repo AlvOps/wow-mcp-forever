@@ -35,31 +35,62 @@ function tidy(s: string): string {
     .trim();
 }
 
+/** Remove HTML comments, executable/style blocks and tags in a single
+ * character scan, converting block tags and Wowhead money spans to text. */
+export function stripMarkup(html: string): string {
+  let out = '';
+  let i = 0;
+  const lower = html.toLowerCase();
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt === -1) { out += html.slice(i); break; }
+    if (lt > i) out += html.slice(i, lt);
+    if (html.startsWith('<!--', lt)) {
+      const end = html.indexOf('-->', lt + 4);
+      i = end === -1 ? html.length : end + 3;
+      continue;
+    }
+    const gt = html.indexOf('>', lt + 1);
+    if (gt === -1) { out += html.slice(lt); break; }
+    const inside = html.slice(lt + 1, gt);
+    const tag = /^\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9-]*)/.exec(inside);
+    const closing = !!tag && tag[1] === '/';
+    const name = tag && tag[2] ? tag[2].toLowerCase() : '';
+
+    if (!closing && (name === 'script' || name === 'style' || name === 'noscript')) {
+      const closeStart = lower.indexOf('</' + name, gt + 1);
+      if (closeStart === -1) { i = html.length; continue; }
+      const closeEnd = html.indexOf('>', closeStart + 2 + name.length);
+      i = closeEnd === -1 ? html.length : closeEnd + 1;
+      continue;
+    }
+    if (!closing && name === 'span') {
+      const money = /\bmoney(gold|silver|copper)\b/i.exec(inside);
+      if (money) {
+        const closeStart = lower.indexOf('</span', gt + 1);
+        if (closeStart !== -1) {
+          const inner = stripMarkup(html.slice(gt + 1, closeStart));
+          const amount = /[\d,]+/.exec(inner);
+          if (amount) out += `${amount[0]}${money[1]![0]!.toLowerCase()}`;
+          const closeEnd = html.indexOf('>', closeStart + 6);
+          i = closeEnd === -1 ? html.length : closeEnd + 1;
+          continue;
+        }
+      }
+    }
+    if (name === 'br') out += '\n';
+    else if (name === 'li') out += closing ? '\n' : '- ';
+    else if ((name === 'td' || name === 'th') && closing) out += '  ';
+    else if (/^(h[1-6]|p|div|tr|table|ul|ol)$/.test(name)) out += '\n';
+    i = gt + 1;
+  }
+  return out;
+}
+
 /** Convert a fragment of tooltip/page HTML into readable plain text. */
 export function htmlToText(html: string): string {
-  let s = html;
-  // Strip comments and executable/style blocks repeatedly until the string is
-  // stable, so nested sequences (e.g. "<!<!-- x -->--") cannot reassemble
-  // into a live comment or script tag after a single pass.
-  let prev: string;
-  do {
-    prev = s;
-    s = s
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, '');
-  } while (s !== prev);
-  s = s
-    // Raw newlines in HTML source are just whitespace; only tags break lines.
-    .replace(/\s+/g, ' ')
-    // Money is rendered with coin icons; keep the unit as text.
-    .replace(/<span[^>]+class=["'][^"']*\bmoney(gold|silver|copper)\b[^"']*["'][^>]*>\s*([\d,]+)\s*<\/span>/gi,
-      (_m, unit: string, n: string) => `${n}${unit[0]!.toLowerCase()}`)
-    .replace(/<(h[1-6]|p|div|tr|table|ul|ol)(\s[^>]*)?>/gi, '\n$&')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|tr|li|h[1-6]|table|ul|ol)>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
-    .replace(/<\/t[dh]>/gi, '  ')
-    .replace(/<[^>]+>/g, '');
+  // Raw newlines in HTML source are just whitespace; only tags break lines.
+  let s = stripMarkup(html.replace(/\s+/g, ' '));
   s = decodeEntities(s).replace(/\u00a0/g, ' ').replace(/ +([,.;)])/g, '$1');
   return tidy(s);
 }
